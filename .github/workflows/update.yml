@@ -25,11 +25,13 @@ jobs:
         run: python3 tools/auto_update.py
       - name: Share pages
         run: python3 tools/gen_share.py
+      - name: Sitemap
+        run: python3 tools/gen_sitemap.py
       - name: Commit and push
         run: |
           git config user.name "watchfloor-bot"
           git config user.email "watchfloor-bot@users.noreply.github.com"
-          git add index.html a img
+          git add index.html a img sitemap.xml
           git diff --cached --quiet && echo "no changes" && exit 0
           git commit -m "Auto-update Watchfloor $(date -u +'%d %b %Y %H:%M') UTC"
           git pull --rebase origin main

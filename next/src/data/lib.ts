@@ -13,3 +13,7 @@ export const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, 
 export const fmt = (d: string | null) =>
   d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 export const stClass = (st: string) => 'st-' + slug(st);
+
+export const STATUSES = ['Official claim', 'Company claim', 'Reported', 'Unverified', 'Analysis', 'Confirmed'];
+export const shortText = (s: string, n = 170) => { const p = plain(s); return p.length > n ? p.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : p; };
+export const photo = (i: Item, w = 800) => (i.image ? thumb(i.image.url, w) : null);

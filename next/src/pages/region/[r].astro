@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Card from '../../components/Card.astro';
+import Tile from '../../components/Tile.astro';
 import { all, REGIONS, slug } from '../../data/lib';
 export function getStaticPaths() { return REGIONS.map((r) => ({ params: { r: slug(r) }, props: { name: r, list: all.filter((i) => i.r === r) } })); }
 const { name, list } = Astro.props;
 ---
 <Base title={`${name} defence news`} description={`Latest military and defence news from ${name}: ${list.length} reports with sources.`} path={`/region/${slug(name)}/`}>
   <h1>{name}</h1><p class="meta">{list.length} reports</p>
-  <div class="grid">{list.slice(0, 120).map((i) => <Card i={i} />)}</div>
+  <div class="bento" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">{list.slice(0, 120).map((i) => <Tile i={i} />)}</div>
   {list.length > 120 && <p>Older reports are in the <a href="/archive/">archive</a>.</p>}
 </Base>

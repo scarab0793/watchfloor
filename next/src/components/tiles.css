@@ -1,0 +1,26 @@
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;grid-auto-flow:dense}
+.tile{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--line));border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative}
+.tile:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.tile .ph{display:block;aspect-ratio:16/9;background:var(--line);overflow:hidden}
+.tile .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.tile:hover .ph img{transform:scale(1.04)}
+.tile .logo-ph{background:#fff}.tile .logo-ph img{object-fit:contain;padding:22px}
+.tile .tb{padding:13px 16px 16px;display:flex;flex-direction:column;flex:1}
+.tile h3{font-size:20px;line-height:1.2;margin:2px 0 8px}
+.tile h3 a{color:var(--ink);text-decoration:none}
+.tile h3 a:hover{color:var(--accent)}
+.tile p{margin:0;color:var(--mut);font-size:15px;line-height:1.5}
+.tile.wide{grid-column:span 2;flex-direction:row}
+.tile.wide .ph{width:46%;aspect-ratio:auto;flex:none}
+.tile.wide h3{font-size:25px}
+.tile.big{grid-column:span 2;grid-row:span 2}
+.tile.big .ph{aspect-ratio:auto;flex:1;min-height:300px}
+.tile.big h3{font-size:31px}
+.tile.big .tb{flex:none}
+@media(max-width:1000px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.big{grid-row:span 1}.tile.big .ph{aspect-ratio:16/9;min-height:0;flex:none}}
+@media(max-width:600px){.bento{grid-template-columns:minmax(0,1fr)}.tile.wide,.tile.big{grid-column:span 1}.tile.wide{flex-direction:column}.tile.wide .ph{width:100%;aspect-ratio:16/9}.tile.big h3{font-size:25px}.tile.wide h3{font-size:22px}}
+
+.tile.big:not(:has(.ph)) .tb{flex:1;justify-content:center;padding:26px 28px;background:linear-gradient(160deg,color-mix(in srgb,var(--c,var(--line)) 10%,var(--panel)),var(--panel))}
+.tile.big:not(:has(.ph)) h3{font-size:36px;line-height:1.1}
+.tile.big:not(:has(.ph)) p{font-size:17px}
+.tile.wide:not(:has(.ph)) h3{font-size:26px}

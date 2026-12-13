@@ -1,31 +1,58 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Tile from '../../components/Tile.astro';
 import { all, thumb, fmt, stClass, plain, slug } from '../../data/lib';
-export function getStaticPaths() { return all.map((i, k) => ({ params: { id: i.id }, props: { i, related: all.filter((x) => x.id !== i.id && ((i.r && x.r === i.r) || (i.w && x.w === i.w))).slice(0, 4) } })); }
+export function getStaticPaths() { return all.map((i) => ({ params: { id: i.id }, props: { i, related: all.filter((x) => x.id !== i.id && ((i.r && x.r === i.r) || (i.w && x.w === i.w))).slice(0, 3) } })); }
 const { i, related } = Astro.props;
 const img = i.image ? thumb(i.image.url, 1200) : undefined;
-const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: plain(i.t), datePublished: i.date, description: plain(i.s), image: img ? [img] : undefined, publisher: { '@type': 'Organization', name: 'Watchfloor' } };
+const url = `https://watchfloor.info/news/${i.id}/`;
+const title = plain(i.t);
+const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: title, datePublished: i.date, description: plain(i.s), image: img ? [img] : undefined, publisher: { '@type': 'Organization', name: 'Watchfloor' } };
+const enc = encodeURIComponent;
+const shares = [
+  ['X', `https://twitter.com/intent/tweet?url=${enc(url)}&text=${enc(title)}`],
+  ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`],
+  ['WhatsApp', `https://wa.me/?text=${enc(title + ' ' + url)}`],
+  ['Email', `mailto:?subject=${enc(title)}&body=${enc(url)}`],
+];
 ---
-<Base title={plain(i.t)} description={plain(i.s)} image={img} type="article" path={`/news/${i.id}/`}>
+<Base title={title} description={plain(i.s)} image={img} type="article" path={`/news/${i.id}/`}>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <div id="prog" aria-hidden="true"></div>
   <style>
-    article.full{max-width:760px;margin:0 auto}
-    article.full h1{font-size:34px}
-    article.full .dek{font-size:20px;color:var(--mut);margin:0 0 18px}
-    article.full figure{margin:0 0 22px}
+    #prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:50;transition:width .1s}
+    article.full{max-width:740px;margin:0 auto}
+    article.full h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:.25em 0 .35em}
+    article.full .dek{font:italic 400 22px/1.4 var(--serif);color:var(--mut);margin:0 0 22px}
+    article.full figure{margin:0 -60px 26px}
     article.full figure img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}
-    article.full figcaption{font-size:13px;color:var(--mut);margin-top:6px}
-    article.full p{margin:0 0 1.1em;font-size:18px}
-    .srcs{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;font-size:15px}
-    .rel{max-width:1000px;margin:44px auto 0}
+    article.full figcaption{font-size:13px;color:var(--mut);margin-top:7px;padding:0 60px}
+    article.full .bodytxt p{margin:0 0 1.15em;font-size:19px;line-height:1.7}
+    article.full .bodytxt p:first-child::first-letter{font:700 3.4em/.9 var(--serif);float:left;padding:6px 10px 0 0;color:var(--c)}
+    .share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 0}
+    .share span{font:700 13px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-right:4px}
+    .share a,.share button{font:600 13px var(--cond);letter-spacing:.08em;text-transform:uppercase;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:5px 14px 4px;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}
+    .share a:hover,.share button:hover{border-color:var(--accent);color:var(--accent)}
+    .srcs{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;font-size:15px}
+    .srcs b{font:700 14px var(--cond);letter-spacing:.12em;text-transform:uppercase}
+    .rel{max-width:1100px;margin:54px auto 0}.rel h2{font-size:26px}
+    @media(max-width:860px){article.full figure{margin:0 0 22px}article.full figcaption{padding:0}}
   </style>
-  <article class="full">
-    <div class="meta"><span class="tag" class:list={[stClass(i.st)]}>{i.st}</span><a href={i.r ? `/region/${slug(i.r)}/` : `/war/${slug(i.w!)}/`}>{i.r || i.w}</a><span>·</span><span>{i.c}</span><span>·</span><time datetime={i.date || ''}>{fmt(i.date)}</time></div>
-    <h1 data-pagefind-meta="title" set:html={i.t} />
+  <article class={`full ${stClass(i.st)}`} style="--c:var(--c,var(--accent))">
+    <div class="meta"><span class={`tag ${stClass(i.st)}`}>{i.st}</span><a href={i.r ? `/region/${slug(i.r)}/` : `/war/${slug(i.w!)}/`}>{i.r || i.w}</a><span>{i.c}</span><time datetime={i.date || ''}>{fmt(i.date)}</time></div>
+    <h1 set:html={i.t} />
     <p class="dek" set:html={i.s} />
     {img && <figure><img src={img} alt="" onerror="this.closest('figure').remove()" /><figcaption>{i.image!.page ? <>Photo: <a href={i.image!.page}>{i.image!.credit}</a>, via Wikimedia Commons</> : <span set:html={i.image!.credit} />}</figcaption></figure>}
-    <div data-pagefind-body>{i.p.map((p) => <p set:html={p} />)}</div>
+    <div class="bodytxt" data-pagefind-body>{i.p.map((p) => <p set:html={p} />)}</div>
+    <div class="share"><span>Share</span>{shares.map(([n, u]) => <a href={u} target="_blank" rel="noopener">{n}</a>)}<button id="copy" type="button" data-url={url}>Copy link</button></div>
     <div class="srcs"><b>Sources</b><ul>{i.src.map(([n, u]) => <li><a href={u} rel="noopener nofollow" target="_blank">{n}</a></li>)}</ul></div>
   </article>
-  {related.length > 0 && <section class="rel"><h2>Related</h2><div class="grid">{related.map((x) => { return <div class="card"><div class="body"><div class="meta">{fmt(x.date)}</div><h3><a href={`/news/${x.id}/`} set:html={x.t} /></h3></div></div>; })}</div></section>}
+  {related.length > 0 && <section class="rel"><h2>More from {i.r || i.w}</h2><div class="bento" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">{related.map((x) => <Tile i={x} />)}</div></section>}
+  <script is:inline>
+    (function(){var b=document.getElementById('prog'),a=document.querySelector('article.full');
+      function u(){var r=a.getBoundingClientRect(),h=r.height-innerHeight*.6;b.style.width=Math.max(0,Math.min(100,(-r.top/h)*100))+'%'}
+      addEventListener('scroll',u,{passive:true});u();
+      var c=document.getElementById('copy');c.onclick=function(){navigator.clipboard.writeText(c.dataset.url).then(function(){c.textContent='Copied';setTimeout(function(){c.textContent='Copy link'},1600)})};
+    })();
+  </script>
 </Base>

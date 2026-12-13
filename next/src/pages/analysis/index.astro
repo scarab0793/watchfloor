@@ -1,8 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../components/tiles.css';
 import { ana, fmt } from '../../data/lib';
 ---
 <Base title="Analysis" description="In-depth articles on military equipment and programmes." path="/analysis/">
   <h1>Analysis</h1>
-  <div class="grid">{ana.map((a) => <article class="card">{a.cover && <img class="ph" src={a.cover} alt="" loading="lazy" />}<div class="body"><div class="meta"><span class="tag st-analysis">Analysis</span><span>{a.r}</span><span>·</span><span>{fmt(a.date)}</span></div><h3><a href={`/analysis/${a.id}/`} set:html={a.t} /></h3><p set:html={a.s} /></div></article>)}</div>
+  <div class="bento" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">{ana.map((a) => <article class="tile st-analysis">{a.cover && <a class="ph" href={`/analysis/${a.id}/`}><img src={a.cover} alt="" loading="lazy" /></a>}<div class="tb"><div class="meta"><span class="tag st-analysis">Analysis</span><span>{a.r}</span><span>·</span><span>{fmt(a.date)}</span></div><h3><a href={`/analysis/${a.id}/`} set:html={a.t} /></h3><p set:html={a.s} /></div></article>)}</div>
 </Base>

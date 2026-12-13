@@ -1,0 +1,32 @@
+---
+import { REGIONS, WARS, STATUSES, slug, all } from '../data/lib';
+const cnt = (st: string) => all.filter((i) => i.st === st).length;
+---
+<div class="fbar" id="fbar">
+  <div>
+    <div class="frow" role="group" aria-label="Region">
+      <button class="chip" data-g="area" data-v="" aria-pressed="true">All</button>
+      {REGIONS.map((r) => <button class="chip" data-g="area" data-v={`r:${r}`} aria-pressed="false">{r}</button>)}
+      <span class="sepv"></span>
+      {WARS.map((w) => <button class="chip war" data-g="area" data-v={`w:${w}`} aria-pressed="false">{w}</button>)}
+    </div>
+    <div class="frow" role="group" aria-label="Verification status">
+      <button class="chip" data-g="st" data-v="" aria-pressed="true">Any status</button>
+      {STATUSES.map((s) => <button class={`chip st st-${slug(s)}`} data-g="st" data-v={s} aria-pressed="false"><i></i>{s}<small>{cnt(s)}</small></button>)}
+    </div>
+  </div>
+</div>
+<style is:global>
+  .fbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:8px 0}
+  .frow{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:3px 0;align-items:center}
+  .frow::-webkit-scrollbar{display:none}
+  .chip{flex:none;font:600 14px var(--cond);letter-spacing:.07em;text-transform:uppercase;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:4px 13px 3px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;display:inline-flex;align-items:center;gap:6px}
+  .chip:hover{border-color:var(--accent)}
+  .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chip.war{border-style:dashed}
+  .chip.st i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+  .chip.st small{opacity:.6;font:600 12px var(--cond)}
+  .chip.st[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+  .chip.st[aria-pressed=true] i{background:#fff}
+  .sepv{width:1px;height:20px;background:var(--line);flex:none;margin:0 4px}
+</style>

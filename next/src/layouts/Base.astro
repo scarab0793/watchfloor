@@ -3,7 +3,8 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/newsreader';
 import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
-import { REGIONS, WARS, slug } from '../data/lib';
+import { REGIONS, WARS, slug, ana } from '../data/lib';
+const anaIds = ana.map((a: any) => a.id);
 interface Props { title: string; description?: string; image?: string; type?: string; path: string; }
 const { title, description = 'Military and defence industry news from open sources, with source links and verification labels.', image = 'https://watchfloor.info/img/og-default.jpg', type = 'website', path } = Astro.props;
 const url = new URL(path, 'https://watchfloor.info').href;
@@ -22,6 +23,14 @@ const full = path === '/' ? 'Watchfloor – defence and military news' : `${titl
   <meta property="og:title" content={title} /><meta property="og:description" content={description} />
   <meta property="og:image" content={image} /><meta property="og:url" content={url} /><meta property="og:locale" content="en_GB" />
   <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline define:vars={{ anaIds }}>
+    // old hash links (/#/<id>) -> real pages
+    (function(){var h=location.hash;if(location.pathname!=='/'||!/^#\/./.test(h))return;
+      var id=decodeURIComponent(h.slice(2).split('?')[0]).replace(/\/$/,'');
+      var map={news:'/',analysis:'/analysis/',archive:'/archive/'};
+      var to=map[id]||(anaIds.indexOf(id)>=0?'/analysis/'+id+'/':'/news/'+id+'/');
+      location.replace(to);})();
+  </script>
   <script is:inline>try{var t=localStorage.getItem('wf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <style is:global>
     :root{--bg:#f4f5f1;--panel:#fff;--ink:#141b17;--mut:#5a675f;--line:#dde2d9;--brand:#16211b;--accent:#d9501f;--link:#17613f;

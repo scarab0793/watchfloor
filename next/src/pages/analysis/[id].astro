@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { ana, fmt, plain } from '../../data/lib';
+export function getStaticPaths() { return ana.map((a) => ({ params: { id: a.id }, props: { a } })); }
+const { a } = Astro.props;
+---
+<Base title={plain(a.t)} description={plain(a.s)} image={a.cover ? new URL(a.cover, 'https://watchfloor.info').href : undefined} type="article" path={`/analysis/${a.id}/`}>
+  <style>
+    article.long{max-width:760px;margin:0 auto}
+    article.long h1{font-size:36px}
+    article.long figure{margin:0 0 22px}article.long figure img{width:100%;border-radius:12px;display:block}
+    article.long figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+    article.long :global(h3){font-size:22px;margin:1.6em 0 .4em}
+    article.long :global(p){font-size:18px;margin:0 0 1.1em}
+  </style>
+  <article class="long">
+    <div class="meta"><span class="tag st-analysis">Analysis</span><span>{a.r}</span><span>·</span><span>{fmt(a.date)}</span></div>
+    <h1 set:html={a.t} />
+    {a.cover && <figure><img src={a.cover} alt="" /><figcaption>{a.cap}</figcaption></figure>}
+    <div data-pagefind-body set:html={a.h} />
+  </article>
+</Base>

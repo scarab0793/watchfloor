@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { all, fmt } from '../data/lib';
+---
+<Base title="Archive" path="/archive/">
+  <h1>Archive</h1><p class="meta">{all.length} reports</p>
+  <ul style="list-style:none;padding:0">{all.map((i) => <li style="padding:6px 0;border-top:1px solid var(--line)"><span class="meta" style="display:inline">{fmt(i.date)} · {i.r || i.w}</span><br /><a href={`/news/${i.id}/`} set:html={i.t} /></li>)}</ul>
+</Base>

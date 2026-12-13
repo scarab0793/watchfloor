@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { all, thumb, fmt, stClass, plain, slug } from '../../data/lib';
+export function getStaticPaths() { return all.map((i, k) => ({ params: { id: i.id }, props: { i, related: all.filter((x) => x.id !== i.id && ((i.r && x.r === i.r) || (i.w && x.w === i.w))).slice(0, 4) } })); }
+const { i, related } = Astro.props;
+const img = i.image ? thumb(i.image.url, 1200) : undefined;
+const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: plain(i.t), datePublished: i.date, description: plain(i.s), image: img ? [img] : undefined, publisher: { '@type': 'Organization', name: 'Watchfloor' } };
+---
+<Base title={plain(i.t)} description={plain(i.s)} image={img} type="article" path={`/news/${i.id}/`}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <style>
+    article.full{max-width:760px;margin:0 auto}
+    article.full h1{font-size:34px}
+    article.full .dek{font-size:20px;color:var(--mut);margin:0 0 18px}
+    article.full figure{margin:0 0 22px}
+    article.full figure img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}
+    article.full figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+    article.full p{margin:0 0 1.1em;font-size:18px}
+    .srcs{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;font-size:15px}
+    .rel{max-width:1000px;margin:44px auto 0}
+  </style>
+  <article class="full">
+    <div class="meta"><span class="tag" class:list={[stClass(i.st)]}>{i.st}</span><a href={i.r ? `/region/${slug(i.r)}/` : `/war/${slug(i.w!)}/`}>{i.r || i.w}</a><span>·</span><span>{i.c}</span><span>·</span><time datetime={i.date || ''}>{fmt(i.date)}</time></div>
+    <h1 data-pagefind-meta="title" set:html={i.t} />
+    <p class="dek" set:html={i.s} />
+    {img && <figure><img src={img} alt="" onerror="this.closest('figure').remove()" /><figcaption>{i.image!.page ? <>Photo: <a href={i.image!.page}>{i.image!.credit}</a>, via Wikimedia Commons</> : <span set:html={i.image!.credit} />}</figcaption></figure>}
+    <div data-pagefind-body>{i.p.map((p) => <p set:html={p} />)}</div>
+    <div class="srcs"><b>Sources</b><ul>{i.src.map(([n, u]) => <li><a href={u} rel="noopener nofollow" target="_blank">{n}</a></li>)}</ul></div>
+  </article>
+  {related.length > 0 && <section class="rel"><h2>Related</h2><div class="grid">{related.map((x) => { return <div class="card"><div class="body"><div class="meta">{fmt(x.date)}</div><h3><a href={`/news/${x.id}/`} set:html={x.t} /></h3></div></div>; })}</div></section>}
+</Base>

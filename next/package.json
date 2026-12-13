@@ -1,0 +1,16 @@
+{
+  "name": "watchfloor-next",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "extract": "node scripts/extract.mjs ../index.html",
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.0",
+    "astro": "^5.0.0",
+    "pagefind": "^1.3.0"
+  }
+}

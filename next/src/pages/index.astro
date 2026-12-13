@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { all, thumb, fmt, stClass } from '../data/lib';
+const lead = all[0];
+const rest = all.slice(1, 31);
+const war = all.filter((i) => i.w).slice(0, 12);
+const leadImg = lead.image ? thumb(lead.image.url, 1000) : null;
+---
+<Base title="Watchfloor" path="/" image={leadImg || undefined}>
+  <style>
+    .top2{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:26px;margin-bottom:30px}
+    @media(max-width:860px){.top2{grid-template-columns:1fr}}
+    .lead img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}
+    .lead h1{font-size:34px;margin:.4em 0 .3em}.lead h1 a{color:var(--ink);text-decoration:none}.lead h1 a:hover{color:var(--accent)}
+    .lead p{font-size:18px;color:var(--mut);margin:0}
+    aside.feed{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+    aside.feed h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;color:var(--accent)}
+    aside.feed ul{list-style:none;margin:0;padding:0}
+    aside.feed li{padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+    aside.feed li:first-child{border-top:0}
+    aside.feed a{color:var(--ink);text-decoration:none}aside.feed a:hover{color:var(--accent)}
+    aside.feed .m{display:block;font-size:12px;color:var(--mut)}
+    h2.sec{margin:30px 0 14px}
+  </style>
+  <div class="top2">
+    <section class="lead">
+      {leadImg && <img src={leadImg} alt="" onerror="this.remove()" />}
+      <div class="meta" style="margin-top:12px"><span class="tag" class:list={[stClass(lead.st)]}>{lead.st}</span><span>{lead.r || lead.w}</span><span>·</span><span>{fmt(lead.date)}</span></div>
+      <h1><a href={`/news/${lead.id}/`} set:html={lead.t} /></h1>
+      <p set:html={lead.s} />
+    </section>
+    <aside class="feed"><h2>War feed</h2>
+      <ul>{war.map((i) => <li><span class="m">{i.w} · {fmt(i.date)}</span><a href={`/news/${i.id}/`} set:html={i.t} /></li>)}</ul>
+    </aside>
+  </div>
+  <h2 class="sec">Latest</h2>
+  <div class="grid">{rest.map((i) => <Card i={i} />)}</div>
+  <p style="margin-top:26px"><a href="/archive/">Browse the full archive →</a></p>
+</Base>

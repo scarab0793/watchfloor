@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { all, WARS, slug } from '../../data/lib';
+export function getStaticPaths() { return WARS.map((w) => ({ params: { w: slug(w) }, props: { name: w, list: all.filter((i) => i.w === w) } })); }
+const { name, list } = Astro.props;
+---
+<Base title={`${name} war feed`} description={`${name}: ${list.length} reports with sources and verification labels.`} path={`/war/${slug(name)}/`}>
+  <h1>War feed: {name}</h1>
+  <p class="meta">{WARS.map((w) => <a class="tag" href={`/war/${slug(w)}/`}>{w}</a>)}</p>
+  <div class="grid">{list.slice(0, 120).map((i) => <Card i={i} />)}</div>
+</Base>
